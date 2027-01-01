@@ -45,6 +45,19 @@ class LocalCacheTest extends StringCacheTest
         self::assertSame(['foobar2', 'foobar3'], $values);
     }
 
+    public function testEvictionRemovesTheLeastRecentlyUsedTimeout(): void
+    {
+        $cache = new LocalCache(2);
+        $cache->set('a', 1, 60);
+        $cache->set('b', 2, 60);
+        self::assertSame(1, $cache->get('a'));
+        $cache->set('c', 3, 60);
+
+        self::assertSame(['a' => 1, 'c' => 3], \iterator_to_array($cache));
+        $timeouts = (new \ReflectionProperty(LocalCache::class, 'timeouts'))->getValue($cache);
+        self::assertSame(['a', 'c'], \array_keys($timeouts));
+    }
+
     public function testSizeSetExisting(): void
     {
         $cache = new LocalCache(2);
