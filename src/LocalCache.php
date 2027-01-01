@@ -107,7 +107,7 @@ final class LocalCache implements Cache, \Countable, \IteratorAggregate
         if (\count($this->cache) === $this->sizeLimit) {
             /** @var array-key $keyToEvict */
             $keyToEvict = \array_key_first($this->cache);
-            unset($this->cache[$keyToEvict]);
+            unset($this->timeouts[$keyToEvict], $this->cache[$keyToEvict]);
         }
 
         $this->cache[$key] = $value;
